@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Patients — HMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-people-fill"></i> Patients</h1>
+    <p>Manage patient records</p>
+</div>
+
+<div class="top-bar">
+    <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" class="form-control" id="search-patients" placeholder="Search patients...">
+    </div>
+    <a href="{{ url_for('patients_add') }}" class="btn-accent" id="btn-add-patient">
+        <i class="bi bi-plus-lg"></i> Add Patient
+    </a>
+</div>
+
+<div class="glass-card">
+    <div class="card-body">
+        {% if patients %}
+        <div class="table-container">
+            <table class="table" id="patients-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Phone</th>
+                        <th>Disease</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in patients %}
+                    <tr>
+                        <td>{{ p.patient_id }}</td>
+                        <td>{{ p.first_name }} {{ p.middle_name or '' }} {{ p.last_name }}</td>
+                        <td>{{ p.age }}</td>
+                        <td>{{ p.gender }}</td>
+                        <td>{{ p.country_code }} {{ p.phone }}</td>
+                        <td>{{ p.disease or '—' }}</td>
+                        <td>
+                            <div class="action-btns">
+                                <a href="{{ url_for('patients_edit', id=p.patient_id) }}" class="btn-outline-accent" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form action="{{ url_for('patients_delete', id=p.patient_id) }}" method="POST" onsubmit="return confirm('Delete this patient?')">
+                                    <button type="submit" class="btn-danger" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-people"></i>
+            <h5>No patients found</h5>
+            <p>Click "Add Patient" to register a new patient.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>setupSearch('search-patients', 'patients-table');</script>
+{% endblock %}

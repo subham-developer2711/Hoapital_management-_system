@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Edit Staff — HMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-pencil-square"></i> Edit Staff</h1>
+    <p>Update staff member information</p>
+</div>
+
+<div class="glass-card" style="max-width: 600px;">
+    <div class="card-body">
+        <form action="{{ url_for('staff_edit', id=staff_member.staff_id) }}" method="POST" id="edit-staff-form">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" class="form-control" name="name" value="{{ staff_member.name }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Role *</label>
+                    <select class="form-select" name="role" required>
+                        <option value="Nurse" {{ 'selected' if staff_member.role == 'Nurse' }}>Nurse</option>
+                        <option value="Ward Boy" {{ 'selected' if staff_member.role == 'Ward Boy' }}>Ward Boy</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Phone *</label>
+                    <input type="text" class="form-control" name="phone" value="{{ staff_member.phone }}" required>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn-accent" id="btn-update-staff">
+                    <i class="bi bi-check-lg"></i> Update Staff
+                </button>
+                <a href="{{ url_for('staff_list') }}" class="btn-outline-accent">
+                    <i class="bi bi-x-lg"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

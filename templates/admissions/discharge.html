@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block title %}Discharge Patient — HMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-box-arrow-right"></i> Discharge Patient</h1>
+    <p>Discharge and generate bill</p>
+</div>
+
+<div class="glass-card" style="max-width: 700px;">
+    <div class="card-body">
+        <!-- Admission Summary -->
+        <div style="background: var(--bg-primary); border-radius: var(--radius-sm); padding: 1.25rem; margin-bottom: 1.5rem; border: 1px solid var(--border-color);">
+            <h6 style="color: var(--accent); margin-bottom: 0.75rem;"><i class="bi bi-info-circle"></i> Admission Details</h6>
+            <div class="row g-2" style="font-size: 0.9rem;">
+                <div class="col-md-6">
+                    <span style="color: var(--text-muted);">Patient:</span>
+                    <strong>{{ admission.patient_name }}</strong>
+                </div>
+                <div class="col-md-6">
+                    <span style="color: var(--text-muted);">Doctor:</span>
+                    <strong>Dr. {{ admission.doctor_name }}</strong>
+                </div>
+                <div class="col-md-6">
+                    <span style="color: var(--text-muted);">Room:</span>
+                    <strong>{{ admission.room_type }} (₹{{ "{:,.2f}".format(admission.charges_per_day) }}/day)</strong>
+                </div>
+                <div class="col-md-6">
+                    <span style="color: var(--text-muted);">Admitted On:</span>
+                    <strong>{{ admission.admission_date }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <form action="{{ url_for('admissions_discharge', id=admission.admission_id) }}" method="POST" id="discharge-form">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Discharge Date *</label>
+                    <input type="date" class="form-control" name="discharge_date" required id="input-discharge-date">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Treatment Cost (₹) *</label>
+                    <input type="number" class="form-control" name="treatment_cost" step="0.01" min="0" required id="input-treatment-cost" placeholder="e.g. 5000">
+                </div>
+            </div>
+
+            <!-- Auto-calculated preview -->
+            <div id="bill-preview" style="display: none; background: var(--bg-primary); border-radius: var(--radius-sm); padding: 1.25rem; margin-top: 1.25rem; border: 1px solid var(--border-color);">
+                <h6 style="color: var(--accent); margin-bottom: 0.75rem;"><i class="bi bi-calculator"></i> Bill Preview</h6>
+                <div class="bill-row">
+                    <span>Days Stayed</span>
+                    <span id="preview-days">—</span>
+                </div>
+                <div class="bill-row">
+                    <span>Room Cost</span>
+                    <span id="preview-room-cost">—</span>
+                </div>
+                <div class="bill-row">
+                    <span>Treatment Cost</span>
+                    <span id="preview-treatment-cost">—</span>
+                </div>
+                <div class="bill-row total">
+                    <span>Total Amount</span>
+                    <span id="preview-total">—</span>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn-accent" id="btn-discharge">
+                    <i class="bi bi-box-arrow-right"></i> Discharge & Generate Bill
+                </button>
+                <a href="{{ url_for('admissions_list') }}" class="btn-outline-accent">
+                    <i class="bi bi-x-lg"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const admissionDate = new Date('{{ admission.admission_date }}');
+    const chargesPerDay = {{ admission.charges_per_day }};
+    const dischargeDateInput = document.getElementById('input-discharge-date');
+    const treatmentCostInput = document.getElementById('input-treatment-cost');
+    const preview = document.getElementById('bill-preview');
+
+    // Default discharge date to today
+    dischargeDateInput.valueAsDate = new Date();
+
+    function updatePreview() {
+        const dischargeDate = new Date(dischargeDateInput.value);
+        const treatmentCost = parseFloat(treatmentCostInput.value) || 0;
+
+        if (isNaN(dischargeDate.getTime()) || dischargeDate < admissionDate) {
+            preview.style.display = 'none';
+            return;
+        }
+
+        const days = Math.max(1, Math.ceil((dischargeDate - admissionDate) / (1000 * 60 * 60 * 24)));
+        const roomCost = days * chargesPerDay;
+        const total = roomCost + treatmentCost;
+
+        document.getElementById('preview-days').textContent = days;
+        document.getElementById('preview-room-cost').textContent = '₹' + roomCost.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+        document.getElementById('preview-treatment-cost').textContent = '₹' + treatmentCost.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+        document.getElementById('preview-total').textContent = '₹' + total.toLocaleString('en-IN', { minimumFractionDigits: 2 });
+        preview.style.display = 'block';
+    }
+
+    dischargeDateInput.addEventListener('change', updatePreview);
+    treatmentCostInput.addEventListener('input', updatePreview);
+    updatePreview();
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Edit Doctor — HMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-pencil-square"></i> Edit Doctor</h1>
+    <p>Update doctor information</p>
+</div>
+
+<div class="glass-card" style="max-width: 700px;">
+    <div class="card-body">
+        <form action="{{ url_for('doctors_edit', id=doctor.doctor_id) }}" method="POST" id="edit-doctor-form">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" class="form-control" name="name" value="{{ doctor.name }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Specialization *</label>
+                    <input type="text" class="form-control" name="specialization" value="{{ doctor.specialization }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Phone *</label>
+                    <input type="text" class="form-control" name="phone" value="{{ doctor.phone }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Available Time</label>
+                    <input type="text" class="form-control" name="available_time" value="{{ doctor.available_time or '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Status</label>
+                    <select class="form-select" name="status">
+                        <option value="Available" {{ 'selected' if doctor.status == 'Available' }}>Available</option>
+                        <option value="Busy" {{ 'selected' if doctor.status == 'Busy' }}>Busy</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn-accent" id="btn-update-doctor">
+                    <i class="bi bi-check-lg"></i> Update Doctor
+                </button>
+                <a href="{{ url_for('doctors_list') }}" class="btn-outline-accent">
+                    <i class="bi bi-x-lg"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

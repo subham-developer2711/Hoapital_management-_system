@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — HMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-grid-1x2-fill"></i> Dashboard</h1>
+    <p>Welcome to the Hospital Management System</p>
+</div>
+
+<!-- Stat Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="glass-card stat-card patients" id="stat-patients">
+            <div class="stat-icon patients">
+                <i class="bi bi-people-fill"></i>
+            </div>
+            <div class="stat-value">{{ stats.patients }}</div>
+            <div class="stat-label">Total Patients</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="glass-card stat-card doctors" id="stat-doctors">
+            <div class="stat-icon doctors">
+                <i class="bi bi-heart-pulse-fill"></i>
+            </div>
+            <div class="stat-value">{{ stats.doctors }}</div>
+            <div class="stat-label">Total Doctors</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="glass-card stat-card admissions" id="stat-admissions">
+            <div class="stat-icon admissions">
+                <i class="bi bi-clipboard2-pulse-fill"></i>
+            </div>
+            <div class="stat-value">{{ stats.active_admissions }}</div>
+            <div class="stat-label">Active Admissions</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="glass-card stat-card revenue" id="stat-revenue">
+            <div class="stat-icon revenue">
+                <i class="bi bi-currency-rupee"></i>
+            </div>
+            <div class="stat-value">₹{{ "{:,.0f}".format(stats.revenue) }}</div>
+            <div class="stat-label">Total Revenue</div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Admissions -->
+<div class="glass-card">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 style="color: var(--text-primary); font-weight: 600; margin: 0;">
+                <i class="bi bi-clock-history" style="color: var(--accent);"></i> Recent Admissions
+            </h5>
+            <a href="{{ url_for('admissions_list') }}" class="btn-outline-accent">
+                View All <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+
+        {% if recent_admissions %}
+        <div class="table-container">
+            <table class="table" id="recent-admissions-table">
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Room</th>
+                        <th>Admission Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in recent_admissions %}
+                    <tr>
+                        <td>{{ a.patient_name }}</td>
+                        <td>{{ a.doctor_name }}</td>
+                        <td><span class="badge-status badge-{{ a.room_type|lower }}">{{ a.room_type }}</span></td>
+                        <td>{{ a.admission_date }}</td>
+                        <td>
+                            <span class="badge-status badge-{{ a.status|lower }}">{{ a.status }}</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <h5>No admissions yet</h5>
+            <p>Start by adding patients and creating admissions.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

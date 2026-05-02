@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Doctors — HMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-heart-pulse-fill"></i> Doctors</h1>
+    <p>Manage doctor records</p>
+</div>
+
+<div class="top-bar">
+    <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" class="form-control" id="search-doctors" placeholder="Search doctors...">
+    </div>
+    <a href="{{ url_for('doctors_add') }}" class="btn-accent" id="btn-add-doctor">
+        <i class="bi bi-plus-lg"></i> Add Doctor
+    </a>
+</div>
+
+<div class="glass-card">
+    <div class="card-body">
+        {% if doctors %}
+        <div class="table-container">
+            <table class="table" id="doctors-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Specialization</th>
+                        <th>Phone</th>
+                        <th>Available Time</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in doctors %}
+                    <tr>
+                        <td>{{ d.doctor_id }}</td>
+                        <td>Dr. {{ d.name }}</td>
+                        <td>{{ d.specialization }}</td>
+                        <td>{{ d.phone }}</td>
+                        <td>{{ d.available_time or '—' }}</td>
+                        <td>
+                            <span class="badge-status badge-{{ d.status|lower }}">{{ d.status }}</span>
+                        </td>
+                        <td>
+                            <div class="action-btns">
+                                <a href="{{ url_for('doctors_edit', id=d.doctor_id) }}" class="btn-outline-accent" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form action="{{ url_for('doctors_delete', id=d.doctor_id) }}" method="POST" onsubmit="return confirm('Delete this doctor?')">
+                                    <button type="submit" class="btn-danger" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-heart-pulse"></i>
+            <h5>No doctors found</h5>
+            <p>Click "Add Doctor" to register a new doctor.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>setupSearch('search-doctors', 'doctors-table');</script>
+{% endblock %}

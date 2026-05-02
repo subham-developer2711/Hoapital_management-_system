@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Staff — HMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-person-badge-fill"></i> Staff</h1>
+    <p>Manage hospital staff</p>
+</div>
+
+<div class="top-bar">
+    <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" class="form-control" id="search-staff" placeholder="Search staff...">
+    </div>
+    <a href="{{ url_for('staff_add') }}" class="btn-accent" id="btn-add-staff">
+        <i class="bi bi-plus-lg"></i> Add Staff
+    </a>
+</div>
+
+<div class="glass-card">
+    <div class="card-body">
+        {% if staff %}
+        <div class="table-container">
+            <table class="table" id="staff-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Role</th>
+                        <th>Phone</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in staff %}
+                    <tr>
+                        <td>{{ s.staff_id }}</td>
+                        <td>{{ s.name }}</td>
+                        <td>
+                            <span class="badge-status {{ 'badge-available' if s.role == 'Nurse' else 'badge-admitted' }}">
+                                {{ s.role }}
+                            </span>
+                        </td>
+                        <td>{{ s.phone }}</td>
+                        <td>
+                            <div class="action-btns">
+                                <a href="{{ url_for('staff_edit', id=s.staff_id) }}" class="btn-outline-accent" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <form action="{{ url_for('staff_delete', id=s.staff_id) }}" method="POST" onsubmit="return confirm('Delete this staff member?')">
+                                    <button type="submit" class="btn-danger" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-person-badge"></i>
+            <h5>No staff found</h5>
+            <p>Click "Add Staff" to register a new staff member.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>setupSearch('search-staff', 'staff-table');</script>
+{% endblock %}

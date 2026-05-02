@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Edit Room — HMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-pencil-square"></i> Edit Room</h1>
+    <p>Update room details</p>
+</div>
+
+<div class="glass-card" style="max-width: 500px;">
+    <div class="card-body">
+        <form action="{{ url_for('rooms_edit', id=room.room_id) }}" method="POST" id="edit-room-form">
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label">Room Type *</label>
+                    <select class="form-select" name="room_type" required>
+                        <option value="General" {{ 'selected' if room.room_type == 'General' }}>General</option>
+                        <option value="ICU" {{ 'selected' if room.room_type == 'ICU' }}>ICU</option>
+                        <option value="OT" {{ 'selected' if room.room_type == 'OT' }}>OT</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Charges per Day (₹) *</label>
+                    <input type="number" class="form-control" name="charges_per_day" value="{{ room.charges_per_day }}" step="0.01" min="0" required>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn-accent" id="btn-update-room">
+                    <i class="bi bi-check-lg"></i> Update Room
+                </button>
+                <a href="{{ url_for('rooms_list') }}" class="btn-outline-accent">
+                    <i class="bi bi-x-lg"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

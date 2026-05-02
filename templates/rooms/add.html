@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Add Room — HMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-plus-square-fill"></i> Add Room</h1>
+    <p>Create a new hospital room</p>
+</div>
+
+<div class="glass-card" style="max-width: 500px;">
+    <div class="card-body">
+        <form action="{{ url_for('rooms_add') }}" method="POST" id="add-room-form">
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label">Room Type *</label>
+                    <select class="form-select" name="room_type" required id="input-room-type">
+                        <option value="">Select type</option>
+                        <option value="General">General</option>
+                        <option value="ICU">ICU</option>
+                        <option value="OT">OT</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Charges per Day (₹) *</label>
+                    <input type="number" class="form-control" name="charges_per_day" step="0.01" min="0" required id="input-charges">
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn-accent" id="btn-submit-room">
+                    <i class="bi bi-check-lg"></i> Save Room
+                </button>
+                <a href="{{ url_for('rooms_list') }}" class="btn-outline-accent">
+                    <i class="bi bi-x-lg"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}New Admission — HMS{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-clipboard2-plus-fill"></i> New Admission</h1>
+    <p>Admit a patient to the hospital</p>
+</div>
+
+<div class="glass-card" style="max-width: 800px;">
+    <div class="card-body">
+        <form action="{{ url_for('admissions_add') }}" method="POST" id="add-admission-form">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Patient *</label>
+                    <select class="form-select" name="patient_id" required id="input-patient">
+                        <option value="">Select Patient</option>
+                        {% for p in patients %}
+                        <option value="{{ p.patient_id }}">{{ p.first_name }} {{ p.last_name }} (ID: {{ p.patient_id }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Doctor *</label>
+                    <select class="form-select" name="doctor_id" required id="input-doctor">
+                        <option value="">Select Doctor</option>
+                        {% for d in doctors %}
+                        <option value="{{ d.doctor_id }}" {{ 'disabled' if d.status == 'Busy' }}>
+                            Dr. {{ d.name }} — {{ d.specialization }}
+                            {% if d.status == 'Busy' %} (Busy){% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Room *</label>
+                    <select class="form-select" name="room_id" required id="input-room">
+                        <option value="">Select Room</option>
+                        {% for r in rooms %}
+                        <option value="{{ r.room_id }}">{{ r.room_type }} — ₹{{ "{:,.2f}".format(r.charges_per_day) }}/day (Room #{{ r.room_id }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Staff *</label>
+                    <select class="form-select" name="staff_id" required id="input-staff">
+                        <option value="">Select Staff</option>
+                        {% for s in staff %}
+                        <option value="{{ s.staff_id }}">{{ s.name }} ({{ s.role }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Admission Date *</label>
+                    <input type="date" class="form-control" name="admission_date" required id="input-admission-date">
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn-accent" id="btn-submit-admission">
+                    <i class="bi bi-check-lg"></i> Admit Patient
+                </button>
+                <a href="{{ url_for('admissions_list') }}" class="btn-outline-accent">
+                    <i class="bi bi-x-lg"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Default admission date to today
+    document.getElementById('input-admission-date').valueAsDate = new Date();
+</script>
+{% endblock %}
